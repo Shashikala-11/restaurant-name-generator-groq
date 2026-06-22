@@ -10,26 +10,34 @@ This repository contains the source code for an intelligent, LLM-driven computat
 
 The system utilizes a modular, pipelined architecture to transform a single user-defined linguistic variable (Cuisine Type) into a multi-tiered, semantically cohesive brand profile.
 
-[ User Input: Cuisine ]
-│
-▼
-┌─────────────────────────────────┐
-│  Prompt Template 1 (Branding)   │ ────► LLM Inference (Groq)
-└─────────────────────────────────┘             │
-│                                      ▼
-│                          [ Generated Restaurant Name ]
-▼                                      │
-┌─────────────────────────────────┐             │
-│   Prompt Template 2 (Menu)      │ ◄───────────┘
-└─────────────────────────────────┘
-│
-▼
-┌─────────────────────────────────┐
-│     Inference Engine (Groq)     │
-└─────────────────────────────────┘
-│
-▼
-[ Final Output: Structured UI ]
+mermaid
+graph TD
+    %% Style Definitions
+    classDef input fill:#e1f5fe,stroke:#039be5,stroke-width:2px;
+    classDef process fill:#fff3e0,stroke:#ffb74d,stroke-width:2px;
+    classDef engine fill:#ede7f6,stroke:#7e57c2,stroke-width:2px;
+    classDef output fill:#e8f5e9,stroke:#66bb6a,stroke-width:2px;
+
+    %% Nodes
+    A([User Input: Cuisine Type]):::input
+    
+    subgraph Execution_Pipeline [LangChain Sequential Chain Orchestration]
+        B[Prompt Template 1: Branding Agent]:::process
+        C[Prompt Template 2: Menu Generation Agent]:::process
+    end
+
+    D[Groq LPU Inference Engine<br/>Ultra-Low Latency LLM Execution]:::engine
+    E([Structured UI Presentation Layer<br/>Streamlit Frontend]):::output
+
+    %% Data Flow Dependencies
+    A --> B
+    B -->|1. Submit Payload| D
+    D -->|2. Return Restaurant Name| C
+    C -->|3. Submit Composite Payload| D
+    D -->|4. Return Final Synthesized Menu| E
+
+    %% Layout Adjustment
+    style Execution_Pipeline fill:#fafafa,stroke:#ccc,stroke-dasharray: 5 5;
 
 ### Core Methodology
 1. **Sequential Prompt Chaining:** Instead of a single complex inference call, the task is decomposed into isolated cognitive steps using sequential chains (`SequentialChain`). This isolates semantic errors and ensures that menu item generation is tightly coupled with the generated restaurant moniker.
